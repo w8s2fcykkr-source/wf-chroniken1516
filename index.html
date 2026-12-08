@@ -42,7 +42,7 @@
   button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
   a { color:inherit; }
 
-  h1 { font:600 44px/1 "Barlow Condensed", sans-serif; margin:0; padding-bottom:16px; border-bottom:3px solid var(--tinte); }
+  h1 { font:600 44px/1 "Barlow Condensed", sans-serif; margin:0; padding-bottom:16px; border-bottom:3px solid var(--tinte); text-align:center; }
   h2 { font:600 32px/1.05 "Barlow Condensed", sans-serif; margin:6px 0 0; padding-bottom:12px; border-bottom:3px solid var(--tinte); }
   h3.unter { font:600 22px/1.2 "Barlow Condensed", sans-serif; margin:36px 0 0; padding-bottom:8px; border-bottom:2px solid var(--tinte); }
   .zurueck { display:inline-block; color:var(--grau); text-decoration:none; font-size:15px; }
@@ -265,6 +265,7 @@ window.starteChronik = function () {
   const nameP = name => esc(name) + pokal(name);
   const mitRang = (name, nr) => { const r = rangTitel(name, nr); return `${r ? `<span class="rang">${esc(r)}</span> ` : ""}${nameP(name)}`; };
   const namen = arr => arr.map(nameP).join(", ");
+  const personen = (arr, nr) => arr.length === 1 ? mitRang(arr[0], nr) : namen(arr);   // eine Person mit Rang, mehrere ohne
 
   /* ── Kronkorken ── */
   const FARBEN = { rot:["#93362f","#f3e9e7"], anthrazit:["#3a3d41","#efeeeb"], schwarz:["#1f2022","#efeeeb"],
@@ -333,7 +334,7 @@ window.starteChronik = function () {
     let unten = "";
     if (k.spezial) {
       const traeger = [...new Set(vg.flatMap(v => v.an))];
-      unten = traeger.length ? `<h4>Träger</h4><div>${namen(traeger)}</div>` : "";
+      unten = traeger.length ? `<h4>Träger</h4><div>${personen(traeger)}</div>` : "";
     } else {
       const rl = Object.keys(samm).filter(n => samm[n][art]).sort((a, b) => samm[b][art] - samm[a][art] || a.localeCompare(b, "de"));
       let platz = 0, vorher = null;
@@ -345,7 +346,7 @@ window.starteChronik = function () {
       ${k.text ? `<p>${esc(k.text)}</p>` : ""}
       <div class="fakten">
         <div><span>Erstmals vergeben</span><span>${erst ? `${erst.t.nr}. Ausflug${echt(erst.t.ort) ? ", " + esc(erst.t.ort) : ""}` : "noch nicht"}</span></div>
-        ${erst && !k.spezial ? `<div><span>Erste Träger</span><span>${namen(erst.an)}</span></div>` : ""}
+        ${erst && !k.spezial ? `<div><span>Erste Träger</span><span>${personen(erst.an, erst.t.nr)}</span></div>` : ""}
         <div><span>Insgesamt vergeben</span><span>${gesamt}×</span></div>
       </div>${unten}`);
   }
@@ -354,7 +355,7 @@ window.starteChronik = function () {
     oeffne(`<div class="oben"><svg width="48" height="54" viewBox="0 0 15 17" aria-hidden="true">${POKAL.replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>
       <div><div class="art">Trophäe</div><h3 id="fenster-titel">Wanderpokal</h3></div></div>
       <p>Die Trophäe verwahrt der Organisator des nächsten Ausflugs – bis dieser stattgefunden hat und der nächste Organisator feststeht.</p>
-      <div class="fakten"><div><span>Aktuell bei</span><span>${hueter ? esc(hueter) : "–"}</span></div>
+      <div class="fakten"><div><span>Aktuell bei</span><span>${hueter ? mitRang(hueter) : "–"}</span></div>
       ${bisher.length ? `<div><span>Bisherige Hüter</span><span>${bisher.map(esc).join(", ")}</span></div>` : ""}</div>`);
   }
   const zu = () => $("fenster").classList.remove("auf");
@@ -415,13 +416,13 @@ window.starteChronik = function () {
     const wer = dabei(t), ak = liste(t.aktivitaeten).map(aktName).filter(Boolean);
     const ab = (lbl, inhalt) => inhalt ? `<div class="abschnitt"><span class="lbl">${lbl}</span>${inhalt}</div>` : "";
     const teams = liste(t.teams).filter(tm => liste(tm.mitglieder).length).map((tm, i) =>
-      `<div><span class="team-dot" style="background:${i ? "var(--rot)" : "var(--anthrazit)"}"></span>${esc(tm.name)}: ${namen(liste(tm.mitglieder))}</div>`).join("");
-    const spiele = liste(t.spiele).map(s => `<div>${esc(s.name)} – ${liste(s.gewinner).length ? namen(liste(s.gewinner)) : '<span class="offen">offen</span>'}</div>`).join("");
+      `<div><span class="team-dot" style="background:${i ? "var(--rot)" : "var(--anthrazit)"}"></span>${esc(tm.name)}: ${personen(liste(tm.mitglieder), t.nr)}</div>`).join("");
+    const spiele = liste(t.spiele).map(s => `<div>${esc(s.name)} – ${liste(s.gewinner).length ? (liste(s.gewinner).length === 1 && !liste(t.teams).some(x => x.name === s.gewinner[0]) ? mitRang(liste(s.gewinner)[0], t.nr) : liste(s.gewinner).map(g => liste(t.teams).some(x => x.name === g) ? esc(g) : nameP(g)).join(", ")) : '<span class="offen">offen</span>'}</div>`).join("");
     const vg = vergaben(t).map(v => `<div>${korken(v.art, 30)}<span>${esc(KK[v.art] ? KK[v.art].name : v.art)}: ${
-      v.art === "gruender" ? "alle" : namen(v.an)}</span></div>`).join("");
+      v.art === "gruender" ? "alle" : personen(v.an, t.nr)}</span></div>`).join("");
     return [
       live ? "" : (t.organisator ? ab("Organisiert von", mitRang(t.organisator, t.nr)) : ""),
-      ab("Dabei", wer.length ? namen(wer) : (live || status(t) === "geplant" ? "" : '<span class="offen">wird nachgetragen</span>')),
+      ab("Dabei", wer.length ? personen(wer, t.nr) : (live || status(t) === "geplant" ? "" : '<span class="offen">wird nachgetragen</span>')),
       ab("Gemacht", ak.length ? ak.map(esc).join(" · ") : ""),
       ab("Teams", teams),
       ab(live ? "Spielstand" : "Spiele", spiele),
@@ -469,9 +470,9 @@ window.starteChronik = function () {
   }
 
   function ansichtSprueche() {
-    const s = [...alle].reverse().flatMap(t => liste(t.sprueche));
+    const s = [...alle].reverse().flatMap(t => liste(t.sprueche).map(x => ({ ...x, nr: t.nr })));
     return `${zurueck("", "Übersicht")}<h2>Sprüche</h2>
-      <ul class="zeilen sprueche">${s.length ? s.map(x => `<li><q>${esc(x.text)}</q>${x.von ? `<div class="von">— ${esc(x.von)}</div>` : ""}</li>`).join("")
+      <ul class="zeilen sprueche">${s.length ? s.map(x => `<li><q>${esc(x.text)}</q>${x.von ? `<div class="von">— ${mitRang(x.von, x.nr)}</div>` : ""}</li>`).join("")
         : '<li class="offen">Noch keine Sprüche gesammelt.</li>'}</ul>`;
   }
 

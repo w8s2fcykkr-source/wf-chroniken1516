@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wellnessfreunde Kronkorken</title>
+
+<!-- App-Symbol / Startbildschirm -->
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3a3d41">
+<meta name="apple-mobile-web-app-title" content="Kronkorken">
+
+<!-- Vorschau in WhatsApp & Co.
+     WICHTIG: og:image und og:url brauchen die volle Adresse der Seite.
+     Adresse ist eingetragen. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wellnessfreunde Kronkorken">
+<meta property="og:description" content="Die Chronik unserer Ausflüge">
+<meta property="og:url" content="https://w8s2fcykkr-source.github.io/wf-chroniken1516/">
+<meta property="og:image" content="https://w8s2fcykkr-source.github.io/wf-chroniken1516/icons/vorschau.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<style>
+  @font-face { font-family:"Barlow"; font-weight:400; font-display:swap; src:url(fonts/barlow-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family:"Barlow"; font-weight:500; font-display:swap; src:url(fonts/barlow-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family:"Barlow"; font-weight:600; font-display:swap; src:url(fonts/barlow-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family:"Barlow Condensed"; font-weight:500; font-display:swap; src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family:"Barlow Condensed"; font-weight:600; font-display:swap; src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2"); }
+
+  :root {
+    --papier:#e7e6e3; --tinte:#1f2022; --anthrazit:#3a3d41; --grau:#6e6f70;
+    --linie:#c9c8c4; --rot:#93362f; --g1:#cfcecb; --g2:#bebdba; --g3:#adacaa;
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--papier); color:var(--tinte); font:400 17px/1.5 "Barlow", system-ui, sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:36px 20px 64px; }
+  button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+  a { color:inherit; }
+
+  h1 { font:600 44px/1 "Barlow Condensed", sans-serif; margin:0; padding-bottom:16px; border-bottom:3px solid var(--tinte); }
+  h2 { font:600 32px/1.05 "Barlow Condensed", sans-serif; margin:6px 0 0; padding-bottom:12px; border-bottom:3px solid var(--tinte); }
+  h3.unter { font:600 22px/1.2 "Barlow Condensed", sans-serif; margin:36px 0 0; padding-bottom:8px; border-bottom:2px solid var(--tinte); }
+  .zurueck { display:inline-block; color:var(--grau); text-decoration:none; font-size:15px; }
+  .rang { color:var(--grau); }
+  .offen { color:var(--grau); font-style:italic; }
+  .stand { margin-top:10px; font-size:14px; color:var(--grau); }
+
+  /* Fehlerhinweis */
+  .fehler { border:3px solid var(--rot); padding:16px; margin-top:24px; }
+  .fehler b { color:var(--rot); }
+  .fehler code { background:#d8d6d2; padding:1px 5px; }
+
+  /* Block nächster / laufender Ausflug */
+  .block { background:var(--anthrazit); color:#efeeeb; padding:14px 16px; margin-top:24px;
+           display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .block.aktiv { background:var(--rot); }
+  .block .klein { font-size:15px; color:#b9b8b5; }
+  .block.aktiv .klein { color:#ecd6d2; }
+  .block .was { font-weight:600; }
+  .block .rang { color:inherit; opacity:.75; }
+  .uhr { font:600 40px/1 "Barlow Condensed", sans-serif; text-align:right; white-space:nowrap; color:#e07a6e; }
+  .block.aktiv .uhr { color:#fff; }
+  .uhr .teil { margin-left:8px; }
+  .uhr small { font:500 14px "Barlow", sans-serif; margin-left:2px; color:#b9b8b5; }
+  .block.aktiv .uhr small { color:#ecd6d2; }
+  .uhr .bis { display:block; margin-top:4px; }
+
+  /* Trophäe */
+  .pokal { display:inline-block; vertical-align:-2px; margin-left:5px; }
+  .pokal svg { display:block; }
+
+  /* Menü */
+  .menue { margin-top:28px; border-top:2px solid var(--tinte); }
+  .menue a { display:flex; justify-content:space-between; align-items:center; padding:16px 2px;
+             border-bottom:1px solid var(--linie); text-decoration:none; font:600 26px/1 "Barlow Condensed", sans-serif; }
+  .menue a span { font:400 15px "Barlow", sans-serif; color:var(--grau); }
+
+  .zeilen { list-style:none; margin:0; padding:0; }
+  .zeilen > li { border-bottom:1px solid var(--linie); }
+
+  /* Chronik */
+  .chronik a { display:grid; grid-template-columns:46px 1fr auto; gap:14px; align-items:center; padding:12px 0; text-decoration:none; }
+  .nr { font:600 28px/1 "Barlow Condensed", sans-serif; text-align:center; padding:8px 0; }
+  .chronik .ort { font:600 22px/1.1 "Barlow Condensed", sans-serif; }
+  .chronik .datum { display:block; color:var(--grau); font-size:15px; font-variant-numeric:tabular-nums; }
+  .chronik .zusatz { display:block; color:var(--grau); font-size:14px; }
+  .pfeil { color:var(--grau); }
+
+  /* Ausflug */
+  .kopf { display:grid; grid-template-columns:56px 1fr; gap:14px; align-items:center; margin-top:8px;
+          padding-bottom:14px; border-bottom:3px solid var(--tinte); }
+  .kopf .nr { font-size:36px; }
+  .kopf h2 { border:0; padding:0; margin:0; font-size:30px; }
+  .kopf .datum { color:var(--grau); font-size:15px; }
+  .abschnitt { padding:14px 0; border-bottom:1px solid var(--linie); }
+  .abschnitt .lbl { display:block; color:var(--grau); font-size:14px; margin-bottom:2px; }
+  .team-dot { display:inline-block; width:9px; height:9px; margin-right:6px; vertical-align:1px; }
+  .vergeben { display:grid; gap:8px; margin-top:4px; }
+  .vergeben > div { display:flex; align-items:center; gap:10px; }
+  a.fotos { display:inline-block; margin-top:16px; color:var(--rot); font-weight:500;
+            text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
+
+  /* Kronkorken */
+  .kk { display:inline-flex; align-items:center; gap:3px; vertical-align:middle; }
+  .kk svg { display:block; flex-shrink:0; }
+  .kk .x { font:600 15px "Barlow Condensed", sans-serif; color:var(--grau); }
+  button.kk:focus-visible, button.pokal:focus-visible { outline:2px solid var(--rot); outline-offset:2px; }
+
+  /* Mitglieder */
+  .mitglieder li { padding:12px 0; }
+  .mitglieder a.name { text-decoration:none; display:flex; justify-content:space-between; align-items:center; }
+  .orden { display:flex; flex-wrap:wrap; gap:6px 10px; margin-top:6px; }
+  .vitrine { display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:16px 10px; margin-top:14px; }
+  .vitrine button { display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; }
+  .vitrine .n { font-size:14px; line-height:1.25; }
+  .vitrine .z { font-size:13px; color:var(--grau); }
+  .vitrine .leer svg { opacity:.28; filter:grayscale(1); }
+  .person-ausfluege a { display:grid; grid-template-columns:40px 1fr auto; gap:12px; align-items:center; padding:10px 0; text-decoration:none; }
+  .person-ausfluege .nr { font-size:22px; padding:6px 0; }
+
+  /* Sprüche */
+  .sprueche li { padding:16px 0; }
+  .sprueche q { display:block; font-size:19px; quotes:"„" "“"; }
+  .sprueche .von { color:var(--grau); font-size:15px; margin-top:4px; }
+
+  /* Fenster */
+  .fenster { position:fixed; inset:0; background:rgba(20,20,22,.45); display:none; align-items:flex-end; justify-content:center; z-index:10; }
+  .fenster.auf { display:flex; }
+  .fenster .inhalt { background:var(--papier); width:100%; max-width:640px; max-height:85vh; overflow:auto;
+                     padding:22px 20px 28px; border-top:3px solid var(--tinte); position:relative; }
+  @media (min-width:700px) { .fenster { align-items:center; } .fenster .inhalt { border:3px solid var(--tinte); } }
+  .fenster .zu { position:absolute; top:14px; right:16px; font-size:24px; line-height:1; color:var(--grau); }
+  .fenster .oben { display:flex; gap:14px; align-items:center; padding-right:30px; }
+  .fenster h3 { font:600 28px/1.05 "Barlow Condensed", sans-serif; margin:0; }
+  .fenster .art { color:var(--grau); font-size:14px; }
+  .fenster p { margin:14px 0 0; }
+  .fenster .fakten { margin-top:14px; border-top:1px solid var(--linie); }
+  .fenster .fakten div { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--linie); }
+  .fenster .fakten span:first-child { color:var(--grau); }
+  .fenster .fakten span:last-child { text-align:right; }
+  .fenster h4 { font:600 20px "Barlow Condensed", sans-serif; margin:18px 0 4px; }
+  .fenster table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  .fenster td { padding:6px 0; border-bottom:1px solid var(--linie); }
+  .fenster td.p { width:32px; color:var(--grau); }
+  .fenster td.z { text-align:right; }
+
+  @media (max-width:420px) { h1 { font-size:38px; } .uhr { font-size:34px; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="fenster" id="fenster" role="dialog" aria-modal="true" aria-labelledby="fenster-titel">
+  <div class="inhalt" id="fenster-inhalt"></div>
+</div>
+
+<script>
+/* ── daten.js laden: immer frisch, Fehler mit Zeilennummer anzeigen ── */
+(function () {
+  let fehler = null, laedt = false;
+  window.addEventListener("error", e => {
+    // Fehler aus daten.js (bei manchen Browsern ohne Dateinamen) während des Ladens abfangen
+    if (laedt && (!e.filename || e.filename.indexOf("daten.js") !== -1) && !(e.target && e.target.tagName))
+      fehler = { zeile: e.lineno, text: e.message };
+  }, true);
+
+  function zeigeFehler(f) {
+    document.getElementById("app").innerHTML = `<h1>Wellnessfreunde Kronkorken</h1>
+      <div class="fehler"><b>Fehler in daten.js${f.zeile ? ", Zeile " + f.zeile : ""}</b>
+      <p>${String(f.text || "").replace(/[&<>]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]))}</p>
+      <p>Meistens fehlt ein Komma <code>,</code>, ein Anführungszeichen <code>"</code> oder eine Klammer <code>}</code> <code>]</code>
+      – in dieser oder der Zeile darüber. Datei auf GitHub öffnen, korrigieren, speichern.</p></div>`;
+  }
+
+  const s = document.createElement("script");
+  s.src = "daten.js?v=" + Date.now();          // umgeht Zwischenspeicher → immer aktueller Stand
+  s.onload = () => {
+    laedt = false;
+    if (fehler) return zeigeFehler(fehler);
+    if (!window.CHRONIK || !Array.isArray(window.CHRONIK.AUSFLUEGE)) return zeigeFehler({ text: "window.CHRONIK oder AUSFLUEGE fehlt." });
+    try { window.starteChronik(); }
+    catch (err) { zeigeFehler({ text: "Daten unvollständig: " + err.message }); console.error(err); }
+  };
+  s.onerror = () => { laedt = false; zeigeFehler({ text: "daten.js konnte nicht geladen werden (kein Netz und noch nichts gespeichert?)." }); };
+  document.addEventListener("DOMContentLoaded", () => { laedt = true; document.head.appendChild(s); });
+
+  // Offline-Speicher (nur über https, z. B. GitHub Pages)
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();
+
+window.starteChronik = function () {
+  const C = window.CHRONIK;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+  const p2 = n => String(n).padStart(2, "0");
+  const liste = a => (a || []).filter(Boolean);
+  const echt = o => o && o !== "ORT";
+  const d = s => s ? new Date(s + "T00:00:00") : null;
+  const alle = [...C.AUSFLUEGE].sort((a, b) => a.nr - b.nr);
+  const KK = C.KRONKORKEN || {};
+  const RAENGE = liste(C.RAENGE).length ? C.RAENGE : [{ ab: 1, m: "" }];
+
+  /* ── Stand (für Offline-Hinweis) ── */
+  let standText = "";
+  try {
+    if (navigator.onLine) localStorage.setItem("wf_stand", String(Date.now()));
+    else { const t = +localStorage.getItem("wf_stand"); if (t) { const x = new Date(t);
+      standText = `Offline – Stand vom ${p2(x.getDate())}.${p2(x.getMonth()+1)}. ${p2(x.getHours())}:${p2(x.getMinutes())} Uhr`; } }
+  } catch (e) {}
+
+  /* ── Zeit ── */
+  function zp(datum, zeit, std) {
+    if (!datum) return null;
+    const [h, m] = (zeit || std).split(":").map(Number);
+    const x = d(datum); x.setHours(h, m || 0, 0, 0); return x;
+  }
+  const beginn = t => zp(t.von, t.start, "00:00");
+  const ende = t => zp(t.bis || t.von, t.ende, "23:59");
+  function status(t, jetzt = new Date()) {
+    const v = beginn(t), z = ende(t);
+    if (!v) return "unbekannt";
+    if (jetzt < v) return "geplant";
+    return jetzt <= z ? "läuft" : "vorbei";
+  }
+  const stattgefunden = t => status(t) !== "geplant";
+  function zeitraum(a, b) {
+    const v = d(a), z = d(b);
+    if (!v) return "Datum offen";
+    const f = x => `${p2(x.getDate())}.${p2(x.getMonth()+1)}.${x.getFullYear()}`;
+    if (!z || +v === +z) return f(v);
+    if (v.getFullYear() !== z.getFullYear()) return `${f(v)} – ${f(z)}`;
+    if (v.getMonth() !== z.getMonth()) return `${p2(v.getDate())}.${p2(v.getMonth()+1)}. – ${f(z)}`;
+    return `${p2(v.getDate())}.–${f(z)}`;
+  }
+  const ortName = t => echt(t.ort) ? esc(t.ort) : '<span class="offen">Ort offen</span>';
+
+  /* ── Personen, Ränge, Trophäe ── */
+  const aktName = a => typeof a === "string" ? a : (a && a.name) || "";
+  const teamMitglieder = t => liste(t.teams).flatMap(tm => liste(tm.mitglieder));
+  const dabei = t => [...new Set([...liste(t.teilnehmende), ...teamMitglieder(t), ...liste([t.organisator])])];
+  function rangTitel(name, nr) {
+    const n = Math.max(1, alle.filter(t => (nr == null ? stattgefunden(t) : t.nr <= nr && (t.nr === nr || stattgefunden(t))) && dabei(t).includes(name)).length);
+    const form = (C.MITGLIEDER && C.MITGLIEDER[name] && C.MITGLIEDER[name].form) || "m";
+    const r = [...RAENGE].sort((a, b) => b.ab - a.ab).find(x => n >= x.ab) || RAENGE[0];
+    return r[form] || r.m || "";
+  }
+  // Trophäe: beim Organisator des nächsten/laufenden Ausflugs, sonst beim letzten Organisator
+  const mitOrg = alle.filter(t => t.organisator);
+  const offeneMitOrg = mitOrg.filter(t => status(t) !== "vorbei" && status(t) !== "unbekannt");
+  const hueterAusflug = offeneMitOrg[0] || mitOrg.filter(t => status(t) === "vorbei" || status(t) === "unbekannt").slice(-1)[0];
+  const hueter = hueterAusflug ? hueterAusflug.organisator : null;
+
+  const POKAL = `<svg width="15" height="17" viewBox="0 0 15 17" aria-hidden="true">
+      <path d="M3.5 1.5h8v3.6a4 4 0 0 1-8 0z" fill="#8a5a2b"/>
+      <path d="M3.6 2.6H1.8a2.1 2.1 0 0 0 2.3 3.9M11.4 2.6h1.8a2.1 2.1 0 0 1-2.3 3.9" fill="none" stroke="#8a5a2b" stroke-width="1.2"/>
+      <path d="M6.6 9h1.8v2.6H6.6z" fill="#8a5a2b"/>
+      <rect x="3.6" y="11.6" width="7.8" height="4" rx=".6" fill="#1f2022"/></svg>`;
+  const pokal = name => name && name === hueter ? `<button class="pokal" data-pokal aria-label="Trophäe">${POKAL}</button>` : "";
+  const nameP = name => esc(name) + pokal(name);
+  const mitRang = (name, nr) => { const r = rangTitel(name, nr); return `${r ? `<span class="rang">${esc(r)}</span> ` : ""}${nameP(name)}`; };
+  const namen = arr => arr.map(nameP).join(", ");
+
+  /* ── Kronkorken ── */
+  const FARBEN = { rot:["#93362f","#f3e9e7"], anthrazit:["#3a3d41","#efeeeb"], schwarz:["#1f2022","#efeeeb"],
+                   grau:["#7d7e80","#f4f4f2"], silber:["#b9b8b5","#1f2022"], messing:["#a88a4e","#1f2022"] };
+  const SYMBOLE = {
+    karte:      '<path d="M10 11.2l4-1.6 4 1.6 4-1.6v11.2l-4 1.6-4-1.6-4 1.6z"/><path d="M14 9.6v11.2M18 11.2v11.2"/>',
+    gluehbirne: '<circle cx="16" cy="13.8" r="4.3"/><path d="M14.3 17.6v1.8h3.4v-1.8M14.6 21.2h2.8"/>',
+    sauna:      '<path d="M12 21.5c-1.6-1.6 1.6-3.2 0-4.8s1.6-3.2 0-4.8M16 21.5c-1.6-1.6 1.6-3.2 0-4.8s1.6-3.2 0-4.8M20 21.5c-1.6-1.6 1.6-3.2 0-4.8s1.6-3.2 0-4.8"/>',
+    hopfen:     '<path d="M16 9.6c3.4 2.4 4.4 7.6 0 13.2-4.4-5.6-3.4-10.8 0-13.2z"/><path d="M13.4 14.2l2.6 2 2.6-2M13.8 18.2l2.2 1.8 2.2-1.8M16 9.6l1.6-1.2"/>',
+    museum:     '<path d="M9.8 13.2L16 9.4l6.2 3.8zM10.4 14.4h11.2M11.8 14.6v5.8M14.6 14.6v5.8M17.4 14.6v5.8M20.2 14.6v5.8M10 21.6h12"/>',
+    berg:       '<path d="M8.8 21.4l4.8-8.4 3 4.6 2.4-3.4 4.2 7.2z"/>',
+    krone:      '<path d="M10.2 20.2v-7.4l3 3 2.8-4.6 2.8 4.6 3-3v7.4z"/>',
+    flamme:     '<path d="M16 9.2c3 3.4 5 5.8 5 8.8a5 5 0 0 1-10 0c0-2.4 1.8-3.8 2.4-5.8 1.2 1.4 1.4 2.8 1.9 3.3 1-1.9 1.2-3.9.7-6.3z"/>',
+    pokal:      '<path d="M12.2 10.2h7.6v3.2a3.8 3.8 0 0 1-7.6 0zM12.2 11.2h-2a2 2 0 0 0 2.2 3.6M19.8 11.2h2a2 2 0 0 1-2.2 3.6M16 17.2v3.4M13.2 21.6h5.6"/>',
+    stern:      '<path d="M16 9.4l1.9 4.2 4.6.5-3.4 3.1 1 4.5-4.1-2.4-4.1 2.4 1-4.5-3.4-3.1 4.6-.5z"/>',
+    wuerfel:    '<rect x="10.4" y="10.4" width="11.2" height="11.2" rx="2"/><circle cx="13.4" cy="13.4" r=".6"/><circle cx="16" cy="16" r=".6"/><circle cx="18.6" cy="18.6" r=".6"/>',
+    flasche:    '<path d="M14.6 9.2h2.8v2.8c0 1 2 2 2 4v6.6h-6.8V16c0-2 2-3 2-4z"/><path d="M12.6 17.2h6.8"/>',
+    tropfen:    '<path d="M16 9.2s5 5.8 5 8.8a5 5 0 0 1-10 0c0-3 5-8.8 5-8.8z"/>',
+    handtuch:   '<path d="M10.4 11h11.2v10.4H10.4zM10.4 18.2h11.2M10.4 19.8h11.2"/>'
+  };
+  function korkenSVG(art, gr) {
+    const k = KK[art] || { farbe:"grau", zeichen:"?", name: art };
+    const [f, t] = FARBEN[k.farbe] || FARBEN.grau;
+    const z = 21, R = 15, r = 13.4, pts = [];
+    for (let i = 0; i < z * 2; i++) { const w = Math.PI * i / z, rr = i % 2 ? r : R; pts.push((16 + rr * Math.cos(w)).toFixed(2) + "," + (16 + rr * Math.sin(w)).toFixed(2)); }
+    const mitte = k.symbol && SYMBOLE[k.symbol]
+      ? `<g fill="none" stroke="${t}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${SYMBOLE[k.symbol]}</g>`
+      : `<text x="16" y="16.5" text-anchor="middle" dominant-baseline="central" fill="${t}" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="${String(k.zeichen || "").length > 1 ? 10 : 13}">${esc(k.zeichen || "")}</text>`;
+    return `<svg width="${gr}" height="${gr}" viewBox="0 0 32 32" aria-hidden="true">
+      <polygon points="${pts.join(" ")}" fill="${f}" stroke="${f}" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="16" cy="16" r="10.6" fill="none" stroke="${t}" stroke-opacity=".3" stroke-width="1"/>${mitte}</svg>`;
+  }
+  const korken = (art, gr = 28, anzahl = 0) =>
+    `<button class="kk" data-kk="${esc(art)}" aria-label="${esc(KK[art] ? KK[art].name : art)}">${korkenSVG(art, gr)}${anzahl > 1 ? `<span class="x">×${anzahl}</span>` : ""}</button>`;
+
+  function vergaben(t) {
+    if (!stattgefunden(t)) return [];
+    const v = [], alleDabei = dabei(t);
+    if (t.nr === 1 && KK.gruender) v.push({ art: "gruender", an: alleDabei });
+    if (t.organisator && KK.organisator) v.push({ art: "organisator", an: [t.organisator] });
+    liste(t.aktivitaeten).forEach(a => { if (typeof a === "object" && a.kronkorken) v.push({ art: a.kronkorken, an: liste(a.an).length ? liste(a.an) : alleDabei }); });
+    liste(t.spiele).forEach(s => {
+      const an = liste(s.gewinner).flatMap(g => { const tm = liste(t.teams).find(x => x.name === g); return tm ? liste(tm.mitglieder) : [g]; });
+      if (s.kronkorken && an.length) v.push({ art: s.kronkorken, an: [...new Set(an)] });
+    });
+    liste(t.kronkorken).forEach(k => { if (k.art && liste(k.an).length) v.push({ art: k.art, an: liste(k.an) }); });
+    return v.filter(x => x.an.length);
+  }
+  const samm = {};
+  alle.filter(stattgefunden).forEach(t => dabei(t).forEach(n => samm[n] = samm[n] || {}));
+  alle.forEach(t => vergaben(t).forEach(v => v.an.forEach(n => { samm[n] = samm[n] || {}; samm[n][v.art] = (samm[n][v.art] || 0) + 1; })));
+  if (hueter && !samm[hueter]) samm[hueter] = {};
+  const artReihenfolge = Object.keys(KK);
+  const orden = n => artReihenfolge.filter(a => samm[n] && samm[n][a]).map(a => korken(a, 28, samm[n][a])).join("");
+
+  /* ── Fenster ── */
+  function oeffne(html) {
+    $("fenster-inhalt").innerHTML = `<button class="zu" aria-label="Schließen" data-zu>×</button>${html}`;
+    $("fenster").classList.add("auf");
+    $("fenster-inhalt").querySelector("[data-zu]").focus();
+  }
+  function fensterKronkorken(art) {
+    const k = KK[art]; if (!k) return;
+    const vg = alle.flatMap(t => vergaben(t).filter(v => v.art === art).map(v => ({ t, an: v.an })));
+    const gesamt = vg.reduce((s, v) => s + v.an.length, 0), erst = vg[0];
+    let unten = "";
+    if (k.spezial) {
+      const traeger = [...new Set(vg.flatMap(v => v.an))];
+      unten = traeger.length ? `<h4>Träger</h4><div>${namen(traeger)}</div>` : "";
+    } else {
+      const rl = Object.keys(samm).filter(n => samm[n][art]).sort((a, b) => samm[b][art] - samm[a][art] || a.localeCompare(b, "de"));
+      let platz = 0, vorher = null;
+      unten = rl.length ? `<h4>Rangliste</h4><table>${rl.map((n, i) => {
+        if (samm[n][art] !== vorher) { platz = i + 1; vorher = samm[n][art]; }
+        return `<tr><td class="p">${platz}.</td><td>${nameP(n)}</td><td class="z">${samm[n][art]}×</td></tr>`; }).join("")}</table>` : "";
+    }
+    oeffne(`<div class="oben">${korkenSVG(art, 64)}<div><div class="art">${k.spezial ? "Spezial-Kronkorken" : "Kronkorken"}</div><h3 id="fenster-titel">${esc(k.name)}</h3></div></div>
+      ${k.text ? `<p>${esc(k.text)}</p>` : ""}
+      <div class="fakten">
+        <div><span>Erstmals vergeben</span><span>${erst ? `${erst.t.nr}. Ausflug${echt(erst.t.ort) ? ", " + esc(erst.t.ort) : ""}` : "noch nicht"}</span></div>
+        ${erst && !k.spezial ? `<div><span>Erste Träger</span><span>${namen(erst.an)}</span></div>` : ""}
+        <div><span>Insgesamt vergeben</span><span>${gesamt}×</span></div>
+      </div>${unten}`);
+  }
+  function fensterPokal() {
+    const bisher = [...new Set(mitOrg.filter(t => t.nr <= (hueterAusflug ? hueterAusflug.nr : 0)).map(t => t.organisator))];
+    oeffne(`<div class="oben"><svg width="48" height="54" viewBox="0 0 15 17" aria-hidden="true">${POKAL.replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>
+      <div><div class="art">Trophäe</div><h3 id="fenster-titel">Wanderpokal</h3></div></div>
+      <p>Die Trophäe verwahrt der Organisator des nächsten Ausflugs – bis dieser stattgefunden hat und der nächste Organisator feststeht.</p>
+      <div class="fakten"><div><span>Aktuell bei</span><span>${hueter ? esc(hueter) : "–"}</span></div>
+      ${bisher.length ? `<div><span>Bisherige Hüter</span><span>${bisher.map(esc).join(", ")}</span></div>` : ""}</div>`);
+  }
+  const zu = () => $("fenster").classList.remove("auf");
+  $("fenster").onclick = e => { if (e.target.id === "fenster" || e.target.closest("[data-zu]")) zu(); };
+  document.onkeydown = e => { if (e.key === "Escape") zu(); };
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button[data-kk]"); if (b) { e.preventDefault(); return fensterKronkorken(b.dataset.kk); }
+    const p = e.target.closest("button[data-pokal]"); if (p) { e.preventDefault(); return fensterPokal(); }
+  });
+
+  /* ── Countdown ── */
+  function countdown(ziel, jetzt) {
+    const min = Math.max(0, Math.ceil((ziel - jetzt) / 6e4));
+    const tg = Math.floor(min / 1440), std = Math.floor(min % 1440 / 60), mi = min % 60;
+    const teil = (n, l) => `<span class="teil">${n}<small>${l}</small></span>`;
+    if (tg >= 7) return teil(tg, "Tage");
+    return (tg ? teil(tg, tg === 1 ? "Tag" : "Tage") : "") + teil(std, "Std") + (tg ? "" : teil(p2(mi), "Min"));
+  }
+  const aktueller = (jetzt = new Date()) => alle.filter(t => ["geplant","läuft"].includes(status(t, jetzt))).sort((a, b) => beginn(a) - beginn(b))[0];
+
+  /* ── Ansichten ── */
+  const zurueck = (ziel, text) => `<a class="zurueck" href="#${ziel}">← ${text}</a>`;
+  const grau = ["--g1", "--g2", "--g3"];
+  const nrStil = t => ["geplant","läuft"].includes(status(t)) ? "background:var(--rot);color:#f3e9e7" : `background:var(${grau[(t.nr - 1) % 3]})`;
+  const personLink = n => "#mitglied-" + encodeURIComponent(n);
+
+  function ansichtStart() {
+    const jetzt = new Date(), n = aktueller(jetzt);
+    let block = "", live = "";
+    if (n) {
+      const laeuft = status(n, jetzt) === "läuft";
+      block = `<div class="block${laeuft ? " aktiv" : ""}">
+        <div><div class="klein">${laeuft ? "Läuft gerade" : "Nächster Ausflug"}</div>
+          <div class="was">${n.nr}. Ausflug${echt(n.ort) ? ", " + esc(n.ort) : ""}</div>
+          <div class="klein">${zeitraum(n.von, n.bis)}</div>
+          ${n.organisator ? `<div class="klein">Organisiert von ${mitRang(n.organisator, n.nr)}</div>` : ""}</div>
+        <div class="uhr" id="uhr">${countdown(laeuft ? ende(n) : beginn(n), jetzt)}<small class="bis">${laeuft ? "bis zum Ende" : "bis zum Start"}</small></div>
+      </div>`;
+      if (laeuft) live = teileAusflug(n, true);
+    }
+    return `<h1>${esc(C.titel)}</h1>${standText ? `<div class="stand">${standText}</div>` : ""}${block}${live}
+      <nav class="menue">
+        <a href="#chronik">Chronik <span>${alle.filter(stattgefunden).length} Ausflüge</span></a>
+        <a href="#mitglieder">Mitglieder <span>→</span></a>
+        <a href="#sprueche">Sprüche <span>→</span></a>
+      </nav>`;
+  }
+
+  function ansichtChronik() {
+    return `${zurueck("", "Übersicht")}<h2>Chronik</h2>
+      <ul class="zeilen chronik">${[...alle].reverse().map(t => `<li><a href="#ausflug-${t.nr}">
+        <span class="nr" style="${nrStil(t)}">${t.nr}</span>
+        <span><span class="ort">${ortName(t)}</span><span class="datum">${zeitraum(t.von, t.bis)}</span></span>
+        <span class="pfeil">→</span></a></li>`).join("")}</ul>`;
+  }
+
+  function teileAusflug(t, live) {
+    const wer = dabei(t), ak = liste(t.aktivitaeten).map(aktName).filter(Boolean);
+    const ab = (lbl, inhalt) => inhalt ? `<div class="abschnitt"><span class="lbl">${lbl}</span>${inhalt}</div>` : "";
+    const teams = liste(t.teams).filter(tm => liste(tm.mitglieder).length).map((tm, i) =>
+      `<div><span class="team-dot" style="background:${i ? "var(--rot)" : "var(--anthrazit)"}"></span>${esc(tm.name)}: ${namen(liste(tm.mitglieder))}</div>`).join("");
+    const spiele = liste(t.spiele).map(s => `<div>${esc(s.name)} – ${liste(s.gewinner).length ? namen(liste(s.gewinner)) : '<span class="offen">offen</span>'}</div>`).join("");
+    const vg = vergaben(t).map(v => `<div>${korken(v.art, 30)}<span>${esc(KK[v.art] ? KK[v.art].name : v.art)}: ${
+      v.art === "gruender" ? "alle" : namen(v.an)}</span></div>`).join("");
+    return [
+      live ? "" : (t.organisator ? ab("Organisiert von", mitRang(t.organisator, t.nr)) : ""),
+      ab("Dabei", wer.length ? namen(wer) : (live || status(t) === "geplant" ? "" : '<span class="offen">wird nachgetragen</span>')),
+      ab("Gemacht", ak.length ? ak.map(esc).join(" · ") : ""),
+      ab("Teams", teams),
+      ab(live ? "Spielstand" : "Spiele", spiele),
+      ab("Kronkorken", vg ? `<div class="vergeben">${vg}</div>` : ""),
+      t.fotos ? `<a class="fotos" href="${esc(t.fotos)}" target="_blank" rel="noopener">Fotos ansehen</a>` : ""
+    ].join("");
+  }
+
+  function ansichtAusflug(nr) {
+    const t = alle.find(x => x.nr === nr);
+    if (!t) return ansichtChronik();
+    return `${zurueck("chronik", "Chronik")}
+      <div class="kopf"><span class="nr" style="${nrStil(t)}">${t.nr}</span>
+        <div><h2>${ortName(t)}</h2><div class="datum">${zeitraum(t.von, t.bis)}</div></div></div>
+      ${teileAusflug(t, false)}`;
+  }
+
+  function ansichtMitglieder() {
+    const leute = Object.keys(samm).sort((a, b) => a.localeCompare(b, "de"));
+    const vitrine = artReihenfolge.map(a => {
+      const anzahl = Object.values(samm).reduce((s, x) => s + (x[a] || 0), 0);
+      return `<button data-kk="${esc(a)}" class="${anzahl ? "" : "leer"}">${korkenSVG(a, 44)}
+        <span class="n">${esc(KK[a].name)}</span><span class="z">${anzahl ? anzahl + "× vergeben" : "noch nie"}</span></button>`;
+    }).join("");
+    return `${zurueck("", "Übersicht")}<h2>Mitglieder</h2>
+      <ul class="zeilen mitglieder">${leute.length ? leute.map(n => `<li>
+        <a class="name" href="${personLink(n)}"><span>${mitRang(n)}</span><span class="pfeil">→</span></a>
+        ${orden(n) ? `<div class="orden">${orden(n)}</div>` : ""}</li>`).join("") : '<li class="offen">Noch keine Einträge</li>'}</ul>
+      <h3 class="unter">Kronkorken-Vitrine</h3>
+      <div class="vitrine">${vitrine}</div>`;
+  }
+
+  function ansichtMitglied(name) {
+    const ausfluege = alle.filter(t => dabei(t).includes(name)).reverse();
+    const sprueche = [...alle].reverse().flatMap(t => liste(t.sprueche).filter(s => s.von === name));
+    const ab = (lbl, inhalt) => inhalt ? `<div class="abschnitt"><span class="lbl">${lbl}</span>${inhalt}</div>` : "";
+    return `${zurueck("mitglieder", "Mitglieder")}
+      <h2><span class="rang" style="font-weight:500">${esc(rangTitel(name))}</span> ${nameP(name)}</h2>
+      ${ab("Kronkorken", orden(name) ? `<div class="orden">${orden(name)}</div>` : "")}
+      ${ab(`Ausflüge (${ausfluege.filter(stattgefunden).length})`, ausfluege.length ? `<ul class="zeilen person-ausfluege">${ausfluege.map(t => `<li><a href="#ausflug-${t.nr}">
+          <span class="nr" style="${nrStil(t)}">${t.nr}</span>
+          <span>${ortName(t)}<span class="chronik"><span class="datum">${zeitraum(t.von, t.bis)}${t.organisator === name ? " · organisiert" : ""}</span></span></span>
+          <span class="pfeil">→</span></a></li>`).join("")}</ul>` : "")}
+      ${sprueche.length ? ab("Sprüche", `<ul class="zeilen sprueche">${sprueche.map(s => `<li><q>${esc(s.text)}</q></li>`).join("")}</ul>`) : ""}`;
+  }
+
+  function ansichtSprueche() {
+    const s = [...alle].reverse().flatMap(t => liste(t.sprueche));
+    return `${zurueck("", "Übersicht")}<h2>Sprüche</h2>
+      <ul class="zeilen sprueche">${s.length ? s.map(x => `<li><q>${esc(x.text)}</q>${x.von ? `<div class="von">— ${esc(x.von)}</div>` : ""}</li>`).join("")
+        : '<li class="offen">Noch keine Sprüche gesammelt.</li>'}</ul>`;
+  }
+
+  function zeigen() {
+    const h = decodeURIComponent(location.hash.replace("#", ""));
+    const a = h.match(/^ausflug-(\d+)$/), m = h.match(/^mitglied-(.+)$/);
+    $("app").innerHTML = a ? ansichtAusflug(+a[1]) : m ? ansichtMitglied(m[1]) : h === "chronik" ? ansichtChronik()
+      : h === "mitglieder" ? ansichtMitglieder() : h === "sprueche" ? ansichtSprueche() : ansichtStart();
+    zu(); window.scrollTo(0, 0);
+  }
+  document.title = C.titel;
+  window.addEventListener("hashchange", zeigen);
+  zeigen();
+
+  const zustand = () => alle.map(t => status(t)).join();
+  const zustandStart = zustand();
+  setInterval(() => {
+    if (zustand() !== zustandStart) { location.reload(); return; }
+    const uhr = $("uhr"), jetzt = new Date(), n = aktueller(jetzt);
+    if (uhr && n) uhr.innerHTML = countdown(status(n, jetzt) === "läuft" ? ende(n) : beginn(n), jetzt) +
+      `<small class="bis">${status(n, jetzt) === "läuft" ? "bis zum Ende" : "bis zum Start"}</small>`;
+  }, 30000);
+};
+</script>
+</body>
+</html>

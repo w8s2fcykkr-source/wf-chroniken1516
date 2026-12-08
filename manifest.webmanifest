@@ -1,0 +1,14 @@
+{
+  "name": "Wellnessfreunde Kronkorken",
+  "short_name": "Kronkorken",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e7e6e3",
+  "theme_color": "#3a3d41",
+  "lang": "de",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

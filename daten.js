@@ -49,7 +49,7 @@ window.CHRONIK = {
       ort: "Augsburg",
       organisator: "",
       teilnehmende: ["Frank", "Ferdinand", "Bernhard"],
-      aktivitaeten: [Stadtfest Augsburg],
+      aktivitaeten: ["Stadtfest Augsburg"],
       sprueche: [],
       fotos: ""
     },

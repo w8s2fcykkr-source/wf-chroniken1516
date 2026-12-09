@@ -46,20 +46,22 @@ window.CHRONIK = {
     {
       nr: 1,
       von: "2023-06-30", bis: "2023-07-02",
-      ort: "ORT",
+      ort: "Augsburg",
       organisator: "",
-      teilnehmende: ["Name 1", "Name 2", "Name 3"],
-      aktivitaeten: [],
+      teilnehmende: ["Frank", "Ferdinand", "Bernhard"],
+      aktivitaeten: [Stadtfest Augsburg],
       sprueche: [],
       fotos: ""
     },
     {
       nr: 2,
-      von: "", bis: "",
-      ort: "ORT",
+      von: "2023-12-01", bis: "2023-12-03",
+      ort: "Loßburg",
       organisator: "",
-      teilnehmende: [],
-      aktivitaeten: [],
+      teilnehmende: ["Frank", "Ferdinand", "Bernhard", "Armin", "Manuel", "Patrick"],
+        aktivitaeten: [name: "Brauereibesichtigung Alpirsbacher Klosterbräu"
+                      kronkorken: "brauerei"
+      ],
       sprueche: [],
       fotos: ""
     },

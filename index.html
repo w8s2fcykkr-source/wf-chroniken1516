@@ -261,8 +261,9 @@ window.starteChronik = function () {
       <path d="M3.6 2.6H1.8a2.1 2.1 0 0 0 2.3 3.9M11.4 2.6h1.8a2.1 2.1 0 0 1-2.3 3.9" fill="none" stroke="#8a5a2b" stroke-width="1.2"/>
       <path d="M6.6 9h1.8v2.6H6.6z" fill="#8a5a2b"/>
       <rect x="3.6" y="11.6" width="7.8" height="4" rx=".6" fill="#1f2022"/></svg>`;
-  const pokal = name => name && name === hueter ? `<button class="pokal" data-pokal aria-label="Trophäe">${POKAL}</button>` : "";
-  const nameP = name => esc(name) + pokal(name);
+  // Pokal nur in der Zeile „Organisiert von …“ beim jeweiligen Ausflug
+  const pokal = `<button class="pokal" data-pokal aria-label="Trophäe">${POKAL}</button>`;
+  const nameP = name => esc(name);
   const mitRang = (name, nr) => { const r = rangTitel(name, nr); return `${r ? `<span class="rang">${esc(r)}</span> ` : ""}${nameP(name)}`; };
   const namen = arr => arr.map(nameP).join(", ");
   const personen = (arr, nr) => arr.length === 1 ? mitRang(arr[0], nr) : namen(arr);   // eine Person mit Rang, mehrere ohne
@@ -306,10 +307,12 @@ window.starteChronik = function () {
     const v = [], alleDabei = dabei(t);
     if (t.nr === 1 && KK.gruender) v.push({ art: "gruender", an: alleDabei });
     if (t.organisator && KK.organisator) v.push({ art: "organisator", an: [t.organisator] });
-    liste(t.aktivitaeten).forEach(a => { if (typeof a === "object" && a.kronkorken) v.push({ art: a.kronkorken, an: liste(a.an).length ? liste(a.an) : alleDabei }); });
+    const arten = k => (Array.isArray(k) ? k : [k]).filter(Boolean);     // ein Kronkorken oder eine Liste
+    liste(t.aktivitaeten).forEach(a => { if (typeof a === "object" && a.kronkorken)
+      arten(a.kronkorken).forEach(art => v.push({ art, an: liste(a.an).length ? liste(a.an) : alleDabei })); });
     liste(t.spiele).forEach(s => {
       const an = liste(s.gewinner).flatMap(g => { const tm = liste(t.teams).find(x => x.name === g); return tm ? liste(tm.mitglieder) : [g]; });
-      if (s.kronkorken && an.length) v.push({ art: s.kronkorken, an: [...new Set(an)] });
+      if (s.kronkorken && an.length) arten(s.kronkorken).forEach(art => v.push({ art, an: [...new Set(an)] }));
     });
     liste(t.kronkorken).forEach(k => { if (k.art && liste(k.an).length) v.push({ art: k.art, an: liste(k.an) }); });
     return v.filter(x => x.an.length);
@@ -391,7 +394,7 @@ window.starteChronik = function () {
         <div><div class="klein">${laeuft ? "Läuft gerade" : "Nächster Ausflug"}</div>
           <div class="was">${n.nr}. Ausflug${echt(n.ort) ? ", " + esc(n.ort) : ""}</div>
           <div class="klein">${zeitraum(n.von, n.bis)}</div>
-          ${n.organisator ? `<div class="klein">Organisiert von ${mitRang(n.organisator, n.nr)}</div>` : ""}</div>
+          ${n.organisator ? `<div class="klein">Organisiert von ${mitRang(n.organisator, n.nr)}${pokal}</div>` : ""}</div>
         <div class="uhr" id="uhr">${countdown(laeuft ? ende(n) : beginn(n), jetzt)}<small class="bis">${laeuft ? "bis zum Ende" : "bis zum Start"}</small></div>
       </div>`;
       if (laeuft) live = teileAusflug(n, true);
@@ -421,7 +424,7 @@ window.starteChronik = function () {
     const vg = vergaben(t).map(v => `<div>${korken(v.art, 30)}<span>${esc(KK[v.art] ? KK[v.art].name : v.art)}: ${
       v.art === "gruender" ? "alle" : personen(v.an, t.nr)}</span></div>`).join("");
     return [
-      live ? "" : (t.organisator ? ab("Organisiert von", mitRang(t.organisator, t.nr)) : ""),
+      live ? "" : (t.organisator ? ab("Organisiert von", mitRang(t.organisator, t.nr) + pokal) : ""),
       ab("Dabei", wer.length ? personen(wer, t.nr) : (live || status(t) === "geplant" ? "" : '<span class="offen">wird nachgetragen</span>')),
       ab("Gemacht", ak.length ? ak.map(esc).join(" · ") : ""),
       ab("Teams", teams),

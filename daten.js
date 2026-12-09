@@ -48,8 +48,10 @@ window.CHRONIK = {
       von: "2023-06-30", bis: "2023-07-02",
       ort: "Augsburg",
       organisator: "",
-      teilnehmende: ["Frank", "Ferdinand", "Bernhard"],
-      aktivitaeten: ["Stadtfest Augsburg"],
+      teilnehmende: ["Ferdinand", "Frank", "Bernhard"],
+      aktivitaeten: [
+        "Augsburger Stadtfest"
+      ],
       sprueche: [],
       fotos: ""
     },
@@ -58,30 +60,38 @@ window.CHRONIK = {
       von: "2023-12-01", bis: "2023-12-03",
       ort: "Loßburg",
       organisator: "",
-      teilnehmende: ["Frank", "Ferdinand", "Bernhard", "Armin", "Manuel", "Patrick"],
-        aktivitaeten: [name: "Brauereibesichtigung Alpirsbacher Klosterbräu"
-                      kronkorken: "brauerei"
+      teilnehmende: ["Ferdinand", "Frank", "Bernhard", "Armin", "Manuel", "Patrick"],
+      aktivitaeten: [
+        "Wellnesshotel Hohenrodt",
+        { name: "Brauereibesichtigung Alpirsbacher", kronkorken: "brauerei" }
       ],
       sprueche: [],
       fotos: ""
     },
     {
       nr: 3,
-      von: "", bis: "",
-      ort: "ORT",
+      von: "2024-11-01", bis: "2024-11-03",
+      ort: "Kißlegg",
       organisator: "",
-      teilnehmende: [],
-      aktivitaeten: [],
+      teilnehmende: ["Ferdinand", "Frank", "Bernhard", "Armin", "Manuel", "Patrick", "Dominique"],
+      aktivitaeten: [
+        "Hotel Gasthof Ochsen",
+        "Bierness-Wochenende",
+        { name: "Brauereibesichtigung", kronkorken: "brauerei" }
+      ],
       sprueche: [],
       fotos: ""
     },
     {
       nr: 4,
-      von: "", bis: "",
-      ort: "ORT",
+      von: "2025-12-12", bis: "2025-12-14",
+      ort: "Waldachtal",
       organisator: "",
-      teilnehmende: [],
-      aktivitaeten: [],
+      teilnehmende: ["Ferdinand", "Frank", "Bernhard", "Armin", "Manuel", "Patrick"],
+      aktivitaeten: [
+        "Vital- und Wellnesshotel Albblick",
+        { name: "Wanderung zur historischen Mönchhof-Sägemühle in Vesperweiler", kronkorken: "wanderung" }
+      ],
       sprueche: [],
       fotos: ""
     },
@@ -92,7 +102,7 @@ window.CHRONIK = {
       ende: "",           // optional Rückkehr, z. B. "15:00" (leer = 23:59)
       ort: "ORT",
       organisator: "Frank",
-      teilnehmende: [],
+      teilnehmende: ["Ferdinand", "Frank", "Bernhard", "Armin", "Manuel", "Patrick", "Dominique"],
 
       // Aktivitäten: einfacher Text oder mit Kronkorken.
       //   "Grillen"

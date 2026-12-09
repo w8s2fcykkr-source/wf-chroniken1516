@@ -63,7 +63,7 @@ window.CHRONIK = {
       teilnehmende: ["Ferdinand", "Frank", "Bernhard", "Armin", "Manuel", "Patrick"],
       aktivitaeten: [
         "Wellnesshotel Hohenrodt",
-        { name: "Brauereibesichtigung Alpirsbacher", kronkorken: "brauerei" }
+        { name: "Brauereibesichtigung Alpirsbacher", kronkorken: "brauerei", "sauna" }
       ],
       sprueche: [],
       fotos: ""

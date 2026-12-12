@@ -103,8 +103,8 @@ window.CHRONIK = {
       nr: 5,
       von: "2026-12-11", bis: "2026-12-13",
       start: "",          // optional Abfahrt, z. B. "17:00" (leer = 00:00)
-      ende: "",           // optional Rückkehr, z. B. "15:00" (leer = 23:59)
-      ort: "ORT",
+      ende: "11:00",           // optional Rückkehr, z. B. "15:00" (leer = 23:59)
+      ort: "Nepomuk",
       organisator: "Frank",
       teilnehmende: ["Ferdinand", "Frank", "Bernhard", "Armin", "Manuel", "Patrick", "Dominique"],
 
